@@ -114,3 +114,31 @@ every design decision, its reasoning, and every bug found along the way is
 recorded in `reports/decision_log.md` and `reports/failure_analysis.md`,
 specifically so the author can explain and modify any part of this on
 request.
+
+## REST API (FastAPI)
+
+The same pipeline (classify, retrieve, draft, decide) is also available as a REST API.
+
+**Run it**
+
+    uvicorn api:app --reload
+
+Then open http://localhost:8000/docs for the interactive docs.
+
+**Endpoints**
+
+- `GET /` : hello message
+- `GET /health` : health check
+- `POST /ask` : takes `{"query": "customer message"}` and returns `intent`, `drafted_reply`, `decision`, `reason` and `grounding` (the 3 past cases used)
+
+**Error handling**
+
+- `422` : empty, blank or missing `query`
+- `502` : the Groq service failed after retries
+- The app refuses to start if `GROQ_API_KEY` is not set
+
+**Tests**
+
+    pytest tests/ -v
+
+The API tests use a fake pipeline, so they make no real Groq calls.
